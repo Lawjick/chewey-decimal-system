@@ -56,6 +56,87 @@
     summary:hover {
       background-color: rgba(165, 124, 82, 0.1);
     }
+    /* Wiki content styling */
+    #wiki-content {
+      line-height: 1.7;
+    }
+    #wiki-content h1 {
+      font-size: 2em;
+      font-weight: bold;
+      margin-top: 0.5em;
+      margin-bottom: 0.5em;
+      color: #4b3621;
+      border-bottom: 2px solid #a67c52;
+      padding-bottom: 0.3em;
+    }
+    #wiki-content h2 {
+      font-size: 1.5em;
+      font-weight: bold;
+      margin-top: 1em;
+      margin-bottom: 0.5em;
+      color: #4b3621;
+    }
+    #wiki-content h3 {
+      font-size: 1.25em;
+      font-weight: bold;
+      margin-top: 1em;
+      margin-bottom: 0.5em;
+      color: #4b3621;
+    }
+    #wiki-content p {
+      margin-bottom: 1em;
+    }
+    #wiki-content ul, #wiki-content ol {
+      margin-left: 1.5em;
+      margin-bottom: 1em;
+    }
+    #wiki-content li {
+      margin-bottom: 0.5em;
+    }
+    #wiki-content a {
+      color: #a67c52;
+      text-decoration: underline;
+    }
+    #wiki-content a:hover {
+      color: #8a6644;
+    }
+    #wiki-content code {
+      background-color: #f5f0dc;
+      padding: 0.2em 0.4em;
+      border-radius: 3px;
+      font-family: monospace;
+      font-size: 0.9em;
+    }
+    #wiki-content pre {
+      background-color: #f5f0dc;
+      padding: 1em;
+      border-radius: 5px;
+      overflow-x: auto;
+      margin-bottom: 1em;
+    }
+    #wiki-content pre code {
+      background-color: transparent;
+      padding: 0;
+    }
+    #wiki-content blockquote {
+      border-left: 4px solid #a67c52;
+      padding-left: 1em;
+      margin-left: 0;
+      margin-bottom: 1em;
+      color: #666;
+      font-style: italic;
+    }
+    #wiki-content hr {
+      border: none;
+      border-top: 2px solid #a67c52;
+      margin: 2em 0;
+    }
+    #wiki-content strong {
+      font-weight: bold;
+    }
+    #wiki-content em {
+      font-style: italic;
+    }
   </style>
 </head>
 <body class="fade-in min-h-screen flex flex-col">
@@ -75,6 +156,11 @@
           href="#basics"
           class="hover:underline hover:text-sepiaAccent transition-colors"
           >Basics</a
+        >
+        <a
+          href="#wiki"
+          class="hover:underline hover:text-sepiaAccent transition-colors"
+          >Wiki</a
         >
         <a
           href="#creator"
@@ -737,6 +823,49 @@
         </div>
     </div>
 </div>
+
+  <!-- WIKI SECTION -->
+  <section id="wiki" class="py-16 bg-sepiaBG/50">
+    <div class="container mx-auto px-6 lg:px-8">
+      <h3 class="text-2xl font-bold mb-6 border-b-2 w-36 border-sepiaAccent">
+        Community Wiki
+      </h3>
+
+      <!-- Wiki Navigation -->
+      <div class="mb-6 flex flex-wrap gap-4">
+        <button
+          onclick="loadWikiPage('home')"
+          class="px-4 py-2 bg-sepiaAccent text-sepiaBG rounded hover:bg-sepiaAccent/80 transition-colors"
+        >
+          Home
+        </button>
+        <button
+          onclick="loadWikiPage('taxonomy-guide')"
+          class="px-4 py-2 bg-sepiaAccent text-sepiaBG rounded hover:bg-sepiaAccent/80 transition-colors"
+        >
+          Taxonomy Guide
+        </button>
+        <button
+          onclick="loadWikiPage('contributing')"
+          class="px-4 py-2 bg-sepiaAccent text-sepiaBG rounded hover:bg-sepiaAccent/80 transition-colors"
+        >
+          Contributing
+        </button>
+        <button
+          onclick="loadWikiPage('propose-category')"
+          class="px-4 py-2 bg-sepiaAccent text-sepiaBG rounded hover:bg-sepiaAccent/80 transition-colors"
+        >
+          Propose a Category
+        </button>
+      </div>
+
+      <!-- Wiki Content Area -->
+      <div id="wiki-content" class="bg-white p-6 rounded-lg border border-sepiaAccent prose prose-slate max-w-none">
+        <p class="text-gray-500 italic">Loading wiki...</p>
+      </div>
+    </div>
+  </section>
+
   <!-- CREATOR SECTION -->
   <section id="creator" class="py-16 bg-sepiaBG/50">
     <div class="container mx-auto px-6 lg:px-8 max-w-2xl mx-auto">
@@ -849,5 +978,76 @@
       </p>
     </div>
   </footer>
+
+  <!-- Marked.js for Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Wiki JavaScript -->
+  <script>
+    // Configure marked for better rendering
+    marked.setOptions({
+      breaks: true,
+      gfm: true,
+    });
+
+    // Function to load and render wiki pages
+    async function loadWikiPage(pageName) {
+      const wikiContent = document.getElementById('wiki-content');
+
+      try {
+        // Show loading state
+        wikiContent.innerHTML = '<p class="text-gray-500 italic">Loading...</p>';
+
+        // Fetch the markdown file
+        const response = await fetch(`wiki/${pageName}.md`);
+
+        if (!response.ok) {
+          throw new Error(`Failed to load ${pageName}`);
+        }
+
+        const markdown = await response.text();
+
+        // Convert markdown to HTML
+        const html = marked.parse(markdown);
+
+        // Render the content
+        wikiContent.innerHTML = html;
+
+        // Update links to other wiki pages to use the loadWikiPage function
+        const links = wikiContent.querySelectorAll('a[href$=".md"]');
+        links.forEach(link => {
+          const href = link.getAttribute('href');
+          const pageName = href.replace('.md', '');
+          link.setAttribute('href', '#wiki');
+          link.onclick = (e) => {
+            e.preventDefault();
+            loadWikiPage(pageName);
+          };
+        });
+
+      } catch (error) {
+        wikiContent.innerHTML = `
+          <div class="text-red-600">
+            <h3 class="text-xl font-bold mb-2">Error Loading Page</h3>
+            <p>Could not load the wiki page "${pageName}". Please try again.</p>
+            <p class="text-sm mt-2 text-gray-500">${error.message}</p>
+          </div>
+        `;
+      }
+    }
+
+    // Load the home page by default when the page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check if URL hash is #wiki, load home page
+      if (window.location.hash === '#wiki') {
+        loadWikiPage('home');
+      }
+
+      // Also load when wiki link is clicked
+      document.querySelector('a[href="#wiki"]').addEventListener('click', () => {
+        setTimeout(() => loadWikiPage('home'), 100);
+      });
+    });
+  </script>
 </body>
 </html>
